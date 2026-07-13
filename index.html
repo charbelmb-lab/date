@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Date With Me? ❦</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --wine:#234337;
+  --wine-dark:#152a21;
+  --blush:#ece3d0;
+  --cream:#fbf8f2;
+  --gold:#a3814f;
+  --gold-soft:#d8c8a3;
+  --ink:#37342c;
+}
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Quicksand', sans-serif;
+}
+body{
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  padding:30px 16px;
+  background: linear-gradient(160deg, var(--cream) 0%, var(--blush) 55%, #ddcda3 100%);
+  overflow-x:hidden;
+  position:relative;
+}
+.sparkle{
+  position:fixed;
+  font-size:14px;
+  opacity:0.5;
+  color:var(--gold);
+  animation: float 13s linear infinite;
+  z-index:0;
+  pointer-events:none;
+}
+@keyframes float{
+  from{transform:translateY(110vh) rotate(0deg);}
+  to{transform:translateY(-120px) rotate(360deg);}
+}
+
+/* ---------- INTRO SCREEN ---------- */
+#introScreen{
+  text-align:center;
+  position:relative;
+  z-index:2;
+  padding:20px;
+}
+#introScreen h1{
+  font-family:'Playfair Display', serif;
+  color:var(--wine);
+  font-size:2.3rem;
+  margin-bottom:14px;
+  font-weight:700;
+}
+#introScreen p{
+  color:var(--ink);
+  opacity:0.75;
+  font-size:1.05rem;
+  margin-bottom:40px;
+}
+.intro-buttons{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:22px;
+  flex-wrap:wrap;
+  position:relative;
+}
+.yes-btn{
+  background:var(--wine);
+  color:var(--cream);
+  border:none;
+  padding:16px 46px;
+  font-size:1.15rem;
+  border-radius:50px;
+  cursor:pointer;
+  font-weight:600;
+  letter-spacing:0.3px;
+  transition:0.25s;
+  box-shadow:0 10px 24px rgba(35,67,55,0.35);
+}
+.yes-btn:hover{
+  transform:scale(1.08);
+  background:var(--wine-dark);
+}
+.no-btn{
+  background:transparent;
+  color:var(--ink);
+  opacity:0.55;
+  border:1px solid var(--gold-soft);
+  padding:14px 40px;
+  font-size:1rem;
+  border-radius:50px;
+  cursor:pointer;
+  font-weight:500;
+  transition:0.2s;
+}
+.no-btn:hover{
+  opacity:0.8;
+  border-color:var(--gold);
+}
+.no-response{
+  margin-top:14px;
+  font-size:0.88rem;
+  color:var(--gold);
+  font-style:italic;
+  min-height:20px;
+  opacity:0;
+  transition:opacity 0.4s ease;
+}
+.no-response.show{
+  opacity:1;
+}
+
+/* ---------- PLANNER SCREEN ---------- */
+#plannerScreen{
+  display:none;
+  position:relative;
+  z-index:2;
+  width:100%;
+  justify-content:center;
+}
+.card{
+  background:var(--cream);
+  padding:42px 36px;
+  border-radius:28px;
+  box-shadow:0 25px 50px rgba(35,67,55,0.18);
+  text-align:center;
+  max-width:580px;
+  width:100%;
+  border:1px solid var(--gold-soft);
+  animation: riseIn 0.6s ease;
+}
+@keyframes riseIn{
+  from{opacity:0; transform:translateY(20px);}
+  to{opacity:1; transform:translateY(0);}
+}
+.card h1{
+  font-family:'Playfair Display', serif;
+  color:var(--wine);
+  font-size:1.9rem;
+  margin-bottom:6px;
+  font-weight:700;
+}
+.card .subtitle{
+  color:var(--ink);
+  opacity:0.65;
+  margin-bottom:26px;
+  font-size:1rem;
+}
+.section-label{
+  text-align:left;
+  font-weight:700;
+  color:var(--wine);
+  margin:22px 0 10px;
+  font-size:1rem;
+  letter-spacing:0.2px;
+}
+.datetime-row{
+  display:flex;
+  gap:14px;
+}
+.datetime-row > div{
+  flex:1;
+  text-align:left;
+}
+input[type="date"], input[type="time"], input[type="text"]{
+  width:100%;
+  padding:12px 14px;
+  border-radius:14px;
+  border:2px solid var(--gold-soft);
+  font-size:0.98rem;
+  color:var(--ink);
+  outline:none;
+  transition:0.2s;
+  font-family:inherit;
+  background:#fffdfb;
+}
+input[type="date"]:focus, input[type="time"]:focus, input[type="text"]:focus{
+  border-color:var(--wine);
+  box-shadow:0 0 0 3px rgba(35,67,55,0.1);
+}
+.ideas-grid{
+  display:grid;
+  grid-template-columns:repeat(3, 1fr);
+  gap:10px;
+  margin-top:4px;
+}
+.idea-btn{
+  background:#fffdfb;
+  border:2px solid var(--gold-soft);
+  border-radius:16px;
+  padding:14px 6px;
+  cursor:pointer;
+  font-size:0.8rem;
+  color:var(--ink);
+  font-weight:600;
+  transition:0.2s;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:6px;
+}
+.idea-btn .emoji{
+  font-size:1.5rem;
+}
+.idea-btn:hover{
+  transform:translateY(-3px) scale(1.04);
+  border-color:var(--gold);
+}
+.idea-btn.selected{
+  background:var(--wine);
+  color:var(--cream);
+  border-color:var(--wine);
+  transform:scale(1.05);
+  box-shadow:0 8px 18px rgba(35,67,55,0.3);
+}
+.custom-idea-row{
+  display:flex;
+  gap:8px;
+  margin-top:12px;
+}
+.custom-idea-row input{
+  flex:1;
+}
+.small-btn{
+  background:var(--wine);
+  color:var(--cream);
+  border:none;
+  padding:0 18px;
+  border-radius:14px;
+  font-weight:600;
+  cursor:pointer;
+  font-size:0.92rem;
+  transition:0.2s;
+  white-space:nowrap;
+}
+.small-btn:hover{
+  background:var(--wine-dark);
+  transform:scale(1.05);
+}
+.notes-area{
+  margin-top:14px;
+}
+textarea{
+  width:100%;
+  padding:12px 14px;
+  border-radius:14px;
+  border:2px solid var(--gold-soft);
+  font-size:0.92rem;
+  color:var(--ink);
+  outline:none;
+  resize:none;
+  font-family:inherit;
+  min-height:48px;
+  transition:0.2s;
+  background:#fffdfb;
+}
+textarea:focus{
+  border-color:var(--wine);
+  box-shadow:0 0 0 3px rgba(35,67,55,0.1);
+}
+.add-plan-btn{
+  margin-top:26px;
+  background:linear-gradient(135deg, var(--wine), var(--wine-dark));
+  color:var(--cream);
+  border:none;
+  padding:15px 20px;
+  font-size:1.08rem;
+  border-radius:50px;
+  cursor:pointer;
+  font-weight:700;
+  width:100%;
+  box-shadow:0 10px 22px rgba(35,67,55,0.3);
+  transition:0.2s;
+  letter-spacing:0.3px;
+}
+.add-plan-btn:hover{
+  transform:scale(1.02);
+}
+.add-plan-btn:active{
+  transform:scale(0.98);
+}
+.hint{
+  font-size:0.85rem;
+  color:var(--gold);
+  margin-top:10px;
+  min-height:18px;
+  font-weight:600;
+}
+.plans-wrap{
+  margin-top:32px;
+  text-align:left;
+}
+.plans-wrap h2{
+  font-family:'Playfair Display', serif;
+  color:var(--wine);
+  font-size:1.15rem;
+  margin-bottom:14px;
+  text-align:center;
+  font-weight:700;
+}
+.empty-msg{
+  text-align:center;
+  color:#b6a97e;
+  font-size:0.92rem;
+  padding:18px 0;
+}
+.plan-card{
+  background:#fffdfb;
+  border:1px solid var(--gold-soft);
+  border-left:4px solid var(--wine);
+  border-radius:16px;
+  padding:15px 18px;
+  margin-bottom:12px;
+  position:relative;
+  animation: popIn 0.35s ease;
+}
+@keyframes popIn{
+  from{opacity:0; transform:scale(0.94) translateY(8px);}
+  to{opacity:1; transform:scale(1) translateY(0);}
+}
+.plan-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:10px;
+}
+.plan-idea{
+  font-weight:700;
+  color:var(--wine);
+  font-size:1rem;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.plan-date{
+  color:var(--ink);
+  opacity:0.7;
+  font-size:0.87rem;
+  margin-top:4px;
+}
+.plan-note{
+  color:var(--ink);
+  opacity:0.6;
+  font-size:0.85rem;
+  margin-top:6px;
+  font-style:italic;
+}
+.remove-btn{
+  background:none;
+  border:none;
+  color:var(--gold);
+  font-size:1.15rem;
+  cursor:pointer;
+  line-height:1;
+  transition:0.2s;
+}
+.remove-btn:hover{
+  color:var(--wine);
+  transform:scale(1.2);
+}
+.footer-note{
+  margin-top:22px;
+  text-align:center;
+  color:#c6b78e;
+  font-size:0.72rem;
+}
+
+/* ---------- SCHEDULE SECTION (revealed after picking a vibe) ---------- */
+#scheduleSection{
+  display:none;
+  animation: riseIn 0.5s ease;
+}
+.change-vibe{
+  display:inline-block;
+  margin-bottom:4px;
+  font-size:0.82rem;
+  color:var(--gold);
+  cursor:pointer;
+  text-decoration:underline;
+}
+
+/* ---------- FUNNY PIC MODAL ---------- */
+.modal-overlay{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(21,42,33,0.55);
+  z-index:50;
+  justify-content:center;
+  align-items:center;
+  padding:20px;
+}
+.modal-overlay.show{
+  display:flex;
+}
+.modal-box{
+  background:var(--cream);
+  border-radius:24px;
+  padding:26px;
+  max-width:420px;
+  width:100%;
+  text-align:center;
+  box-shadow:0 25px 60px rgba(0,0,0,0.35);
+  animation: popIn 0.35s ease;
+}
+.modal-box img{
+  width:100%;
+  max-height:320px;
+  object-fit:cover;
+  border-radius:16px;
+  border:3px solid var(--gold-soft);
+  background:#ece2c9;
+}
+.modal-caption{
+  margin-top:14px;
+  color:var(--wine);
+  font-weight:700;
+  font-size:1.05rem;
+  font-family:'Playfair Display', serif;
+}
+.modal-continue{
+  margin-top:18px;
+  background:var(--wine);
+  color:var(--cream);
+  border:none;
+  padding:13px 34px;
+  border-radius:50px;
+  font-weight:700;
+  font-size:1rem;
+  cursor:pointer;
+  transition:0.2s;
+}
+.modal-continue:hover{
+  background:var(--wine-dark);
+  transform:scale(1.04);
+}
+</style>
+</head>
+<body>
+
+<!-- ---------- INTRO SCREEN ---------- -->
+<div id="introScreen">
+  <h1>Would you go on a date with me? ❦</h1>
+  <p>there's really only one right answer here</p>
+  <div class="intro-buttons">
+    <button class="yes-btn" onclick="sayYes()">Yes, always</button>
+    <button class="no-btn" id="noBtn">No</button>
+  </div>
+  <div class="no-response" id="noResponse"></div>
+</div>
+
+<!-- ---------- PLANNER SCREEN ---------- -->
+<div id="plannerScreen">
+  <div class="card">
+    <h1>Let's Plan Our Remaining Days</h1>
+    <p class="subtitle">Pick a moment, and we'll lock in the day and time</p>
+
+    <div class="section-label">What are we feeling?</div>
+    <div class="ideas-grid" id="ideasGrid"></div>
+
+    <div class="custom-idea-row">
+      <input type="text" id="customIdea" placeholder="Add your own idea...">
+      <button class="small-btn" onclick="addCustomIdea()">Add</button>
+    </div>
+
+    <!-- Schedule section only appears once a vibe is picked and the pic modal is closed -->
+    <div id="scheduleSection">
+      <span class="change-vibe" onclick="changeVibe()">← change vibe</span>
+
+      <div class="section-label">When?</div>
+      <div class="datetime-row">
+        <div>
+          <input type="date" id="datePick">
+        </div>
+        <div>
+          <input type="time" id="timePick">
+        </div>
+      </div>
+
+      <div class="notes-area">
+        <textarea id="noteInput" placeholder="Any little note or detail? (optional)"></textarea>
+      </div>
+
+      <button class="add-plan-btn" onclick="addPlan()">Add This Date to Our Plans</button>
+    </div>
+
+    <div class="hint" id="hint"></div>
+
+    <div class="plans-wrap">
+      <h2>Our Upcoming Plans</h2>
+      <div id="plansList">
+        <div class="empty-msg" id="emptyMsg">Nothing planned yet... let's fix that</div>
+      </div>
+    </div>
+
+    <div class="footer-note">made with love, for us — saved right in this browser</div>
+  </div>
+</div>
+
+<!-- ---------- FUNNY PIC MODAL ---------- -->
+<div class="modal-overlay" id="picModal">
+  <div class="modal-box">
+    <img id="picModalImg" src="" alt="us being ridiculous">
+    <div class="modal-caption" id="picModalCaption"></div>
+    <button class="modal-continue" onclick="closePicModal()">Okay okay, let's pick a time →</button>
+  </div>
+</div>
+
+<script>
+/* ---------- INTRO: a quiet, elegant reply instead of a chase ---------- */
+const noBtn = document.getElementById("noBtn");
+const noResponse = document.getElementById("noResponse");
+const noReplies = [
+  "not an option, love.",
+  "try again.",
+  "I'll wait — but the answer's still yes."
+];
+let noClicks = 0;
+
+noBtn.addEventListener("click", (e) => {
+  e.preventDefault();
+  noResponse.textContent = noReplies[Math.min(noClicks, noReplies.length - 1)];
+  noResponse.classList.add("show");
+  noClicks++;
+});
+
+function sayYes(){
+  document.getElementById("introScreen").style.display = "none";
+  document.getElementById("plannerScreen").style.display = "flex";
+  launchSparkleBurst();
+}
+
+/* =========================================================
+   EASY PHOTO SETUP
+   ---------------------------------------------------------
+   1. Create an "images" folder next to this index.html file.
+   2. Drop your photos in there (jpg or png, any name).
+   3. Add each idea's img path to defaultIdeas below, e.g.:
+        {emoji:"🏖️", label:"Beach Day", img:"images/beach.jpg", caption:"us, but sandier"}
+   4. If an idea has no img set, it just falls back to
+      DEFAULT_IMG / DEFAULT_CAPTION below — so nothing breaks
+      if you haven't added every photo yet.
+   ========================================================= */
+const DEFAULT_IMG = "images/placeholder.svg";
+const DEFAULT_CAPTION = "us, basically 😂";
+
+const defaultIdeas = [
+  {emoji:"🏖️", label:"Beach Day", img:"images/beach.jpg", caption:"Beach please, we’re on a date"},
+  {emoji:"🌅", label:"Sunset", img:"images/sunset.jpg", caption:"Let's watch the sun disappear... unlike my feelings"},
+  {emoji:"🍝", label:"Italian", img:"images/italian.jpg", caption:"Pizza is cheaper than couples therapy"},
+  {emoji:"🍗", label:"Open Wings", img:"images/wings.jpg", caption:"I like my dates like my wings: hot, messy, and worth the napkins"},
+  {emoji:"🍣", label:"Sushi", img:"images/sushi.jpg", caption:"soy into you"},
+  {emoji:"🎾", label:"Padel", img:"images/padel.jpg", caption:"Couples who smash together, stay together"},
+  {emoji:"🏎️", label:"Karting", img:"images/karting.jpg", caption:"The only thing I want to chase is you"},
+  {emoji:"🍿", label:"Netflix & Chill", img:"images/netflix.jpg", caption:"The best scene wasn’t even on Netflix"},
+  {emoji:"💻", label:"Work at My Place", img:"images/work.jpg", caption:"No laptop needed for this kind of connection."},
+  {emoji:"🔥", label:"Marshmallow Trial", img:"images/marshmallow.jpg", caption:"Trial by fire, literally"}
+];
+
+/* ---------- PLANNER ---------- */
+let allIdeas = [...defaultIdeas];
+let selectedIdea = null;
+let plans = [];
+
+const ideasGrid = document.getElementById("ideasGrid");
+const hint = document.getElementById("hint");
+const plansList = document.getElementById("plansList");
+const emptyMsg = document.getElementById("emptyMsg");
+const scheduleSection = document.getElementById("scheduleSection");
+const picModal = document.getElementById("picModal");
+
+function renderIdeas(){
+  ideasGrid.innerHTML = "";
+  allIdeas.forEach((idea, i) => {
+    const btn = document.createElement("button");
+    btn.className = "idea-btn" + (selectedIdea === i ? " selected" : "");
+    btn.innerHTML = `<span class="emoji">${idea.emoji}</span><span>${idea.label}</span>`;
+    btn.onclick = () => pickIdea(i);
+    ideasGrid.appendChild(btn);
+  });
+}
+renderIdeas();
+
+function pickIdea(i){
+  selectedIdea = i;
+  renderIdeas();
+  openPicModal(allIdeas[i]);
+}
+
+function openPicModal(idea){
+  document.getElementById("picModalImg").src = idea.img || DEFAULT_IMG;
+  document.getElementById("picModalImg").onerror = function(){ this.onerror = null; this.src = DEFAULT_IMG; };
+  document.getElementById("picModalCaption").textContent = idea.caption || DEFAULT_CAPTION;
+  picModal.classList.add("show");
+}
+
+function closePicModal(){
+  picModal.classList.remove("show");
+  scheduleSection.style.display = "block";
+  document.getElementById("datePick").focus();
+}
+
+function changeVibe(){
+  scheduleSection.style.display = "none";
+  selectedIdea = null;
+  renderIdeas();
+}
+
+function addCustomIdea(){
+  const input = document.getElementById("customIdea");
+  const text = input.value.trim();
+  if(!text){
+    flashHint("Type something first 🙂");
+    return;
+  }
+  allIdeas.push({emoji:"✨", label: text});
+  input.value = "";
+  renderIdeas();
+  flashHint("Added your idea — tap it to pick it");
+}
+
+function flashHint(msg){
+  hint.textContent = msg;
+  setTimeout(() => { if(hint.textContent === msg) hint.textContent = ""; }, 2500);
+}
+
+function addPlan(){
+  const dateVal = document.getElementById("datePick").value;
+  const timeVal = document.getElementById("timePick").value;
+  const noteVal = document.getElementById("noteInput").value.trim();
+
+  if(selectedIdea === null){
+    flashHint("Pick a vibe for this date first");
+    return;
+  }
+  if(!dateVal){
+    flashHint("When are we doing this? Pick a date");
+    return;
+  }
+
+  const idea = allIdeas[selectedIdea];
+  const plan = {
+    id: Date.now(),
+    idea: { emoji: idea.emoji, label: idea.label },
+    date: dateVal,
+    time: timeVal,
+    note: noteVal
+  };
+  plans.push(plan);
+  savePlans();
+  renderPlans();
+
+  selectedIdea = null;
+  scheduleSection.style.display = "none";
+  document.getElementById("datePick").value = "";
+  document.getElementById("timePick").value = "";
+  document.getElementById("noteInput").value = "";
+  renderIdeas();
+  flashHint("Added to our plans — pick another vibe to add more");
+}
+
+function removePlan(id){
+  plans = plans.filter(p => p.id !== id);
+  savePlans();
+  renderPlans();
+}
+
+function formatDate(dateStr){
+  if(!dateStr) return "";
+  const d = new Date(dateStr + "T00:00:00");
+  return d.toLocaleDateString(undefined, { weekday:'long', month:'long', day:'numeric' });
+}
+
+function renderPlans(){
+  plansList.innerHTML = "";
+  if(plans.length === 0){
+    plansList.appendChild(emptyMsg);
+    return;
+  }
+  const sorted = [...plans].sort((a,b) => (a.date + a.time).localeCompare(b.date + b.time));
+  sorted.forEach(p => {
+    const div = document.createElement("div");
+    div.className = "plan-card";
+    let dateLine = formatDate(p.date);
+    if(p.time) dateLine += " at " + p.time;
+    div.innerHTML = `
+      <div class="plan-top">
+        <div class="plan-idea">${p.idea.emoji} ${p.idea.label}</div>
+        <button class="remove-btn" onclick="removePlan(${p.id})">✕</button>
+      </div>
+      <div class="plan-date">${dateLine}</div>
+      ${p.note ? `<div class="plan-note">"${p.note}"</div>` : ""}
+    `;
+    plansList.appendChild(div);
+  });
+}
+
+/* ---------- SAVING PLANS (localStorage, per browser/device) ---------- */
+const STORAGE_KEY = "ourDatePlans";
+
+function savePlans(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(plans));
+  }catch(e){
+    console.warn("Couldn't save plans locally:", e);
+  }
+}
+
+function loadPlans(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw) plans = JSON.parse(raw);
+  }catch(e){
+    console.warn("Couldn't load saved plans:", e);
+  }
+}
+loadPlans();
+renderPlans();
+
+function launchSparkleBurst(){
+  const emojis=["✨","🌹","💫"];
+  for(let i=0;i<26;i++){
+    const conf=document.createElement("div");
+    conf.style.position="fixed";
+    conf.style.left=Math.random()*100+"vw";
+    conf.style.top="-30px";
+    conf.style.fontSize="20px";
+    conf.style.zIndex="6";
+    conf.style.pointerEvents="none";
+    conf.innerHTML=emojis[Math.floor(Math.random()*emojis.length)];
+    conf.style.animation = `fall ${(Math.random()*1.4+1.6)}s linear forwards`;
+    document.body.appendChild(conf);
+    setTimeout(() => conf.remove(), 3200);
+  }
+}
+</script>
+<style>
+@keyframes fall{
+  to{transform:translateY(100vh) rotate(400deg); opacity:0.2;}
+}
+</style>
+
+<script>
+// floating background sparkles
+for(let i=0;i<14;i++){
+  let s=document.createElement("div");
+  s.innerHTML="✨";
+  s.classList.add("sparkle");
+  s.style.left=Math.random()*100+"vw";
+  s.style.animationDuration=(Math.random()*7+8)+"s";
+  s.style.animationDelay=(Math.random()*7)+"s";
+  document.body.appendChild(s);
+}
+</script>
+
+</body>
+</html>
