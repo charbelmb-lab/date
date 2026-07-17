@@ -434,6 +434,36 @@ textarea:focus{
   color:#c6b78e;
   font-size:0.72rem;
 }
+.history-toggle{
+  margin-top:26px;
+  text-align:center;
+  font-size:0.85rem;
+  color:var(--gold);
+  cursor:pointer;
+  font-weight:600;
+  user-select:none;
+  transition:0.2s;
+}
+.history-toggle:hover{
+  color:var(--wine);
+}
+#historyArrow{
+  display:inline-block;
+  transition:transform 0.25s ease;
+}
+#historyArrow.open{
+  transform:rotate(180deg);
+}
+.history-wrap{
+  margin-top:16px;
+}
+.history-wrap .plan-card{
+  opacity:0.72;
+  border-left-color:var(--gold);
+}
+.history-wrap .plan-idea{
+  color:var(--gold);
+}
 
 /* ---------- SCHEDULE SECTION (revealed after picking a vibe) ---------- */
 #scheduleSection{
@@ -573,6 +603,17 @@ textarea:focus{
       <h2>Our Upcoming Plans</h2>
       <div id="plansList">
         <div class="empty-msg" id="emptyMsg">Nothing planned yet... let's fix that</div>
+      </div>
+    </div>
+
+    <div class="history-toggle" id="historyToggle" onclick="toggleHistory()">
+      <span id="historyToggleLabel">View past dates</span> <span id="historyArrow">▾</span>
+    </div>
+
+    <div class="plans-wrap history-wrap" id="historyWrap" style="display:none;">
+      <h2>Our History</h2>
+      <div id="historyList">
+        <div class="empty-msg">No past dates yet</div>
       </div>
     </div>
 
@@ -821,55 +862,91 @@ function formatDate(dateStr){
   return d.toLocaleDateString(undefined, { weekday:'long', month:'long', day:'numeric' });
 }
 
+// A plan counts as "past" once its date+time (or end of day if no time was set)
+// is before the current moment, checked against the visitor's local clock.
+function isPlanPast(p){
+  const timePart = p.time ? p.time : "23:59";
+  const planMoment = new Date(p.date + "T" + timePart + ":00");
+  return planMoment.getTime() < Date.now();
+}
+
+function buildPlanCard(p){
+  const div=document.createElement("div");
+  div.className="plan-card";
+
+  let dateLine=formatDate(p.date);
+  if(p.time) dateLine+=" at "+p.time;
+
+  div.innerHTML=`
+    <div class="plan-top">
+      <div class="plan-idea">
+        ${(p.idea?.emoji || "✨")} ${(p.idea?.label || "Date")}
+      </div>
+
+      <button class="remove-btn"
+      onclick="removePlan('${p.firebaseKey}')">
+      ✕
+      </button>
+
+    </div>
+
+    <div class="plan-date">${dateLine}</div>
+
+    ${p.note ?
+    `<div class="plan-note">"${p.note}"</div>` 
+    : ""}
+  `;
+
+  return div;
+}
+
 function renderPlans(){
 
-  plansList.innerHTML = "";
+  const upcoming = plans.filter(p => !isPlanPast(p));
+  const past = plans.filter(p => isPlanPast(p));
 
-  if(plans.length === 0){
+  // ---- upcoming ----
+  plansList.innerHTML = "";
+  if(upcoming.length === 0){
     plansList.innerHTML =
       `<div class="empty-msg">
         Nothing planned yet... let's fix that
       </div>`;
-    return;
+  } else {
+    const sortedUpcoming = [...upcoming].sort(
+      (a,b)=>(a.date+(a.time||"")).localeCompare(b.date+(b.time||""))
+    );
+    sortedUpcoming.forEach(p => plansList.appendChild(buildPlanCard(p)));
   }
 
-  const sorted=[...plans].sort(
-    (a,b)=>(a.date+a.time).localeCompare(b.date+b.time)
-  );
-
-  sorted.forEach(p=>{
-
-    const div=document.createElement("div");
-    div.className="plan-card";
-
-    let dateLine=formatDate(p.date);
-    if(p.time) dateLine+=" at "+p.time;
-
-    div.innerHTML=`
-      <div class="plan-top">
-        <div class="plan-idea">
-          ${(p.idea?.emoji || "✨")} ${(p.idea?.label || "Date")}
-        </div>
-
-        <button class="remove-btn"
-        onclick="removePlan('${p.firebaseKey}')">
-        ✕
-        </button>
-
-      </div>
-
-      <div class="plan-date">${dateLine}</div>
-
-      ${p.note ?
-      `<div class="plan-note">"${p.note}"</div>` 
-      : ""}
-    `;
-
-    plansList.appendChild(div);
-
-  });
-
+  // ---- history ----
+  const historyList = document.getElementById("historyList");
+  const historyToggleLabel = document.getElementById("historyToggleLabel");
+  historyList.innerHTML = "";
+  if(past.length === 0){
+    historyList.innerHTML = `<div class="empty-msg">No past dates yet</div>`;
+  } else {
+    const sortedPast = [...past].sort(
+      (a,b)=>(b.date+(b.time||"")).localeCompare(a.date+(a.time||""))
+    );
+    sortedPast.forEach(p => historyList.appendChild(buildPlanCard(p)));
+  }
+  historyToggleLabel.textContent = past.length
+    ? `View past dates (${past.length})`
+    : "View past dates";
 }
+
+function toggleHistory(){
+  const wrap = document.getElementById("historyWrap");
+  const arrow = document.getElementById("historyArrow");
+  const isOpen = wrap.style.display !== "none";
+  wrap.style.display = isOpen ? "none" : "block";
+  arrow.classList.toggle("open", !isOpen);
+}
+
+// Re-check every minute so a plan quietly slides into history
+// on its own once the time passes, without needing a page refresh.
+setInterval(renderPlans, 60000);
 
 /* ---------- SAVING PLANS ---------- */
 
